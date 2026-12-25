@@ -1,0 +1,40 @@
+# peer.yaml: supplied for the optional publishNotReadyAddresses section. Two peer pods whose readiness probe fails on
+# purpose (the app has no /healthz page), behind a headless Service that publishes not-ready addresses.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: peer
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: peer}
+  template:
+    metadata:
+      labels: {app: peer}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: peer
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: web
+          periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: peer
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: peer
+  ports:
+  - name: web
+    port: 80
+    targetPort: web

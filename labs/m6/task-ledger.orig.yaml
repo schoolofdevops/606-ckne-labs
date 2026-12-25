@@ -1,0 +1,29 @@
+# task-ledger.orig.yaml: the committed original of task-ledger.yaml (closing task). task-prep.sh copies it to
+# task-ledger.yaml and writes the address of the container ckne-m6-external in place of EXTERNAL_IP.
+# The Service ledger has no selector. Its EndpointSlice points at the container outside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: m6-task
+spec:
+  ports:
+  - name: web
+    port: 80
+    targetPort: 80
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: ledger-1
+  namespace: m6-task
+  labels:
+    kubernetes.io/service-name: ledgers
+addressType: IPv4
+ports:
+- name: web
+  port: 80
+  protocol: TCP
+endpoints:
+- addresses:
+  - EXTERNAL_IP

@@ -1,0 +1,31 @@
+# result.orig.yaml: the committed original of result.yaml (Part 6). setup.sh copies it to result.yaml; you edit the copy.
+# Two result pods and a Service result. The Service does not send traffic to the pods yet.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: result}
+  template:
+    metadata:
+      labels: {app: result}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: result
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: result
+spec:
+  selector:
+    app: results
+  ports:
+  - port: 80
+    targetPort: 8080

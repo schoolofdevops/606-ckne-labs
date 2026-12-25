@@ -1,0 +1,17 @@
+# vote-sticky.yaml: supplied for the optional session affinity section. A second Service for the same vote pods.
+# sessionAffinity: ClientIP sends requests from one client address to the same pod, until the sticky time runs out.
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote-sticky
+spec:
+  selector:
+    app: vote
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 5
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
