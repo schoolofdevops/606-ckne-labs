@@ -26,6 +26,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m2/` | Week 1, Day 2: Installing and repairing a CNI |
 | `labs/m3/` | Week 1, Day 3: IPAM and pod CIDRs |
 | `labs/m4/` | Week 1, Day 4: Pod connectivity and packet-level tools |
+| `labs/m5/` | Week 2, Day 1: Multi-interface pods |
 
 More folders are added as the days of the course are published.
 

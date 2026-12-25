@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-d
+  annotations:
+    k8s.v1.cni.cncf.io/networks: '[{"name": "lab-net-fixed", "ips": ["192.168.50.101/24"]}]'
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m5-worker2
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: main
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    command: ["sleep", "7200"]

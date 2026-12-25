@@ -13,6 +13,7 @@ you if another one exists. Versions are written once, in `versions.env`.
 | `mesh.sh <name> <kubeconfig> [addons]` | Adds Istio ambient mode and the add-ons you name (`prometheus`, `jaeger`, `kiali`) to a base cluster. Use a 2-node base | m1 cluster (2 nodes, Cilium, Hubble, Istio, Prometheus, vote app): 3.3 GiB after setup; 4.0 GiB with Jaeger and Kiali running | m1 (Prometheus), the mesh and observability days |
 | `addons.sh <name> <kubeconfig> <addon>...` | Adds Istio sample add-ons to a cluster that has Istio | Prometheus about 0.3 GiB, Kiali about 0.1 GiB, Jaeger about 0.03 GiB | m1 optional section, the observability days |
 | `bare.sh <name> <kubeconfig> [nodes]` | kind cluster (3 nodes by default) with no network plugin. Nodes stay `NotReady` until you install one | 3 nodes: 0.65 GiB (484 MiB control plane, 77 and 86 MiB workers) | m2 |
+| `multus.sh <name> <kubeconfig>` | Adds Multus v4.3.2 (thick plugin) to a base cluster, and copies the CNI plugins `macvlan`, `bridge`, `ipvlan` and `static` (release v1.10.0, checksum checked) into every node, because the kind node image does not have them | 3 nodes with Cilium, Hubble and Multus: about 2.4 GiB after the Week 2, Day 1 lab (docker stats) | Week 2, Day 1 |
 | `teardown.sh` | Deletes every cluster whose name starts with `ckne` | | any day |
 
 `lib.sh` holds the shared parts: the pre-flight check (Docker running, Docker memory of 7.5 GiB or more, free disk, the
