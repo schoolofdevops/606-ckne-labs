@@ -1,0 +1,40 @@
+# Cilium settings shared by the practice clusters (base profile).
+# The cluster name and the API server address are added on the command line by base.sh.
+# Each block says why it is here.
+
+# Cilium replaces kube-proxy: Service routing is done by eBPF, not by iptables rules.
+kubeProxyReplacement: true
+k8sServicePort: 6443
+
+# Pods get their address from the range Kubernetes gave each node.
+ipam:
+  mode: kubernetes
+
+# Leave room for other CNI plugins and for Istio ambient on the same node.
+cni:
+  exclusive: false
+socketLB:
+  hostNamespaceOnly: true
+
+# Gateway API support (the CRDs are installed before Cilium).
+gatewayAPI:
+  enabled: true
+
+# Hubble shows the flows. The relay joins the nodes; the UI is the web page.
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+
+# One operator is enough for a lab.
+operator:
+  replicas: 1
+
+# Used on the days that give a Gateway or a Service an address.
+l2announcements:
+  enabled: true
+k8sClientRateLimit:
+  qps: 20
+  burst: 40

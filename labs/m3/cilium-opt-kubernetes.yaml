@@ -1,0 +1,17 @@
+# Optional section B: Cilium takes the pod CIDR that Kubernetes gave each node.
+# optional-cluster.sh adds the cluster name and the API server address.
+cluster:
+  id: 1
+k8sServicePort: 6443
+kubeProxyReplacement: true
+cni:
+  exclusive: false
+socketLB:
+  hostNamespaceOnly: true
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1
+k8sClientRateLimit:
+  qps: 20
+  burst: 40

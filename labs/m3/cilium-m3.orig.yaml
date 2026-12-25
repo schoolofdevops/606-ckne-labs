@@ -1,0 +1,34 @@
+# Cilium settings for the Day 3 lab (IPAM and pod CIDRs).
+# setup.sh copies this file to cilium-m3.yaml and installs Cilium with it. You edit cilium-m3.yaml in Part 4.
+# The cluster name and the API server address are the ones kind gives the lab cluster.
+
+cluster:
+  name: ckne-m3
+  id: 1
+k8sServiceHost: ckne-m3-control-plane
+k8sServicePort: 6443
+
+# Cilium replaces kube-proxy, as on every practice cluster of this course.
+kubeProxyReplacement: true
+cni:
+  exclusive: false
+socketLB:
+  hostNamespaceOnly: true
+
+# Cilium itself hands out the pod addresses (cluster-pool).
+# The pool is small on purpose: 10.20.0.0/27 holds two blocks of /28, one block for each node that has a CIDR.
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList:
+      - 10.20.0.0/27
+    clusterPoolIPv4MaskSize: 28
+
+operator:
+  replicas: 1
+  # The third node is switched off during setup. The operator must not be placed on it.
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m3-control-plane
+k8sClientRateLimit:
+  qps: 20
+  burst: 40

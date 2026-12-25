@@ -1,0 +1,32 @@
+# Optional section A: multi-pool IPAM. The operator creates the pool named default at start;
+# you add a second pool yourself.
+# optional-cluster.sh adds the cluster name and the API server address.
+cluster:
+  id: 1
+k8sServicePort: 6443
+kubeProxyReplacement: true
+cni:
+  exclusive: false
+socketLB:
+  hostNamespaceOnly: true
+# Pod addresses come from pools. The nodes sit on one Docker network, so Cilium routes pod CIDRs
+# between them directly (native routing) and adds the node routes itself.
+routingMode: native
+autoDirectNodeRoutes: true
+ipv4NativeRoutingCIDR: 10.0.0.0/8
+# With pools, Cilium needs to be told which device carries the traffic that leaves the cluster.
+egressMasqueradeInterfaces: eth0
+ipam:
+  mode: multi-pool
+  operator:
+    autoCreateCiliumPodIPPools:
+      default:
+        ipv4:
+          cidrs:
+            - 10.20.0.0/16
+          maskSize: 28
+operator:
+  replicas: 1
+k8sClientRateLimit:
+  qps: 20
+  burst: 40

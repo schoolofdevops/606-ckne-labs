@@ -1,0 +1,20 @@
+# Day 3 lab: four pods on the node that joins late (ckne-m3-worker2).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fresh
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: fresh
+  template:
+    metadata:
+      labels:
+        app: fresh
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: ckne-m3-worker2
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10

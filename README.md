@@ -1,0 +1,38 @@
+# CKNE in 10 Weeks: lab files
+
+Lab files for the course **Certified Kubernetes Network Engineer (CKNE) in 10 Weeks** by School of DevOps.
+
+The lessons and the lab pages are on the course site: https://kubestronaut.schoolofdevops.com/ckne/
+
+## How to use
+
+1. Set up your machine as the Environment page of the course site says (Docker, kind, kubectl, helm, cilium, hubble, istioctl).
+2. Clone this repository and stay in its top folder:
+
+   ```bash
+   git clone https://github.com/schoolofdevops/606-ckne-labs.git
+   cd 606-ckne-labs
+   ```
+
+3. Open the lab page of the day and follow it. Each lab starts with its own setup script, for example
+   `bash labs/m1/setup.sh`, and builds its own practice cluster with kind.
+
+## What is here
+
+| Folder | Day |
+|---|---|
+| `labs/clusters/` | Shared scripts that build the practice clusters. See its README |
+| `labs/m1/` | Week 1, Day 1: The CKNE exam and the network lab |
+| `labs/m2/` | Week 1, Day 2: Installing and repairing a CNI |
+| `labs/m3/` | Week 1, Day 3: IPAM and pod CIDRs |
+
+More folders are added as the days of the course are published.
+
+## Safe to run
+
+The scripts create only kind clusters whose names start with `ckne`. They write their own kubeconfig file inside the
+lab folder and never change your `~/.kube/config`. Only one `ckne` cluster runs at a time.
+
+## Licence
+
+See `LICENSE`. In short: share and adapt with credit, not for commercial use, under the same licence.
