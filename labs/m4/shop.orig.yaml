@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop
+  namespace: m4-task
+  labels:
+    app: shop
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m4-worker
+  dnsPolicy: Default
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: shop
+    image: busybox:1.37.0
+    command: ["sleep", "86400"]
