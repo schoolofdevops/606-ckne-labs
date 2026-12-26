@@ -32,6 +32,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m8/` | Week 2, Day 4: Customising CoreDNS |
 | `labs/m9/` | Week 3, Day 1: Troubleshooting Service traffic across layers |
 | `labs/m10/` | Week 3, Day 2: Gateway API traffic management |
+| `labs/m11/` | Week 3, Day 3: TLS for Gateway API |
 
 More folders are added as the days of the course are published.
 

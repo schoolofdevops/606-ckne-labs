@@ -1,0 +1,45 @@
+# task-tls.orig.yaml: the original of task-tls.yaml (task-prep.sh copies it; you edit the copy). Namespace m11-task.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: checkout-cert
+  namespace: m11-task
+spec:
+  secretName: checkout-cert
+  dnsNames:
+  - checkout.example.com
+  issuerRef:
+    name: lab-issuer
+    kind: Issuer
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: checkout
+  namespace: m11-task
+spec:
+  gatewayClassName: cilium
+  listeners:
+  - name: https
+    protocol: HTTPS
+    port: 443
+    hostname: checkout.example.com
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: checkout-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: checkout
+  namespace: m11-task
+spec:
+  parentRefs:
+  - name: checkout
+  hostnames:
+  - checkout.example.com
+  rules:
+  - backendRefs:
+    - name: checkout
+      port: 80

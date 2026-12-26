@@ -1,0 +1,22 @@
+# pay-cert.orig.yaml: the original of pay-cert.yaml (setup copies it; you edit the copy). Namespace m11-certs.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: lab-ca
+  namespace: m11-certs
+spec:
+  ca:
+    secretName: lab-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: pay-cert
+  namespace: m11-certs
+spec:
+  secretName: pay-tls
+  dnsNames:
+  - payments.example.com
+  issuerRef:
+    name: lab-ca
+    kind: Issuer
