@@ -1,0 +1,43 @@
+# app.yaml: the healthy request path of Week 3, Day 1 in the namespace m9-lab. It is supplied: you do not edit it.
+# The client pod, the Deployment vote (2 pods) and the Service vote. fault.sh applies it again to reset the path.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: vote}
+  template:
+    metadata:
+      labels: {app: vote}
+    spec:
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+spec:
+  selector:
+    app: vote
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: client
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

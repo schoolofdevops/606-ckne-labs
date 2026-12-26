@@ -1,0 +1,15 @@
+# policy.yaml: used by fault.sh policy. A colleague allows traffic into the vote pods only from pods with the label role=web.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vote-allow-web
+spec:
+  podSelector:
+    matchLabels: {app: vote}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels: {role: web}
+    ports:
+    - port: 80

@@ -1,0 +1,22 @@
+# canary.yaml: used by fault.sh datapath. One extra pod with the label app=vote on a worker node that runs no web server.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote-canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vote, track: canary}
+  template:
+    metadata:
+      labels: {app: vote, track: canary}
+    spec:
+      nodeName: ckne-m9-worker2
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: canary
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sleep", "86400"]
+        ports:
+        - name: web
+          containerPort: 80
