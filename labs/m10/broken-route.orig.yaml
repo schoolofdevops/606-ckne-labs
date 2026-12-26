@@ -1,0 +1,15 @@
+# broken-route.orig.yaml: Part 5. A route a colleague wrote. It has two mistakes. setup.sh copies this file to broken-route.yaml.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shop
+spec:
+  parentRefs:
+  - name: web
+    sectionName: https
+  hostnames:
+  - shop.example.com
+  rules:
+  - backendRefs:
+    - name: votes
+      port: 80

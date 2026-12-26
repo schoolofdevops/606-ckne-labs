@@ -31,6 +31,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m7/` | Week 2, Day 3: kube-proxy and its replacements |
 | `labs/m8/` | Week 2, Day 4: Customising CoreDNS |
 | `labs/m9/` | Week 3, Day 1: Troubleshooting Service traffic across layers |
+| `labs/m10/` | Week 3, Day 2: Gateway API traffic management |
 
 More folders are added as the days of the course are published.
 

@@ -1,0 +1,79 @@
+# task-app.yaml: the applications of the closing task. Supplied by task-prep.sh. Not edited.
+# Namespace m10-task: Deployment and Service billing (2 pods) and the pod probe. Namespace m10-ledger: Service ledger.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing
+  namespace: m10-task
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: billing}
+  template:
+    metadata:
+      labels: {app: billing}
+    spec:
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing
+  namespace: m10-task
+spec:
+  selector:
+    app: billing
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+  namespace: m10-task
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: probe
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  namespace: m10-ledger
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v2@sha256:de1e0189ac92dfdbd6e8f6e34b96863d701ef42b20a497d8e717cd8241618142
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: m10-ledger
+spec:
+  selector:
+    app: ledger
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
