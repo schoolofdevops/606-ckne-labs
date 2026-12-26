@@ -1,0 +1,71 @@
+# corp-dns.yaml: a small DNS server for the lab, applied by setup.sh. It is supplied: you do not edit it.
+# It is CoreDNS with the plugin "file", and it answers for two zones: corp.example and partner.example.
+# Its Service has the fixed cluster IP 10.11.0.53 (inside the service range of the lab cluster), so that the files of
+# the lab can name it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: corp-dns
+data:
+  Corefile: |
+    corp.example:53 {
+        file /zones/corp.example.db
+        log
+        errors
+    }
+    partner.example:53 {
+        file /zones/partner.example.db
+        log
+        errors
+    }
+  corp.example.db: |
+    $ORIGIN corp.example.
+    @    3600 IN SOA ns.corp.example. admin.corp.example. 1 7200 3600 1209600 3600
+    @    3600 IN NS  ns.corp.example.
+    ns   3600 IN A   10.99.0.2
+    app  3600 IN A   10.99.0.10
+    db   3600 IN A   10.99.0.20
+  partner.example.db: |
+    $ORIGIN partner.example.
+    @    3600 IN SOA ns.partner.example. admin.partner.example. 1 7200 3600 1209600 3600
+    @    3600 IN NS  ns.partner.example.
+    ns   3600 IN A   10.98.0.2
+    api  3600 IN A   10.98.0.7
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: corp-dns
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: corp-dns}
+  template:
+    metadata:
+      labels: {app: corp-dns}
+    spec:
+      containers:
+      - name: coredns
+        image: registry.k8s.io/coredns/coredns:v1.14.6@sha256:900f9c109f7a33545d3c811516e8376df9019147b750f5ce3e254468769176ea
+        args: ["-conf", "/zones/Corefile"]
+        ports:
+        - {name: dns, containerPort: 53, protocol: UDP}
+        - {name: dns-tcp, containerPort: 53, protocol: TCP}
+        volumeMounts:
+        - {name: zones, mountPath: /zones}
+      volumes:
+      - name: zones
+        configMap:
+          name: corp-dns
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: corp-dns
+spec:
+  clusterIP: 10.11.0.53
+  selector:
+    app: corp-dns
+  ports:
+  - {name: dns, port: 53, protocol: UDP, targetPort: dns}
+  - {name: dns-tcp, port: 53, protocol: TCP, targetPort: dns-tcp}
