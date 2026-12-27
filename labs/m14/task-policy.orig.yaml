@@ -1,0 +1,25 @@
+# task-policy.orig.yaml: the peer authentication policies of the closing task, as a colleague wrote them. task-prep.sh copies
+# it to task-policy.yaml (the file you edit) and applies it.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: api-strict
+  namespace: m14-task
+spec:
+  selector:
+    matchLabels:
+      app: shop-api
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: db-migration
+  namespace: m14-task
+spec:
+  selector:
+    matchLabels:
+      app: db
+  mtls:
+    mode: PERMISSIVE

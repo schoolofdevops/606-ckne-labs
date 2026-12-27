@@ -1,0 +1,93 @@
+# task-app.yaml: the applications of the closing task (Week 4, Day 3). Supplied: you do not edit it.
+# Namespace m14-task (in the mesh): api (the vote image, Service api on port 80, label app=api), db (redis, Service db on
+# port 6379, label app=db) and the pod caller (label app=caller), which is in the mesh.
+# Namespace m14-task-out (not in the mesh): the pod plain-client.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: m14-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+      - name: api
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: m14-task
+spec:
+  selector:
+    app: api
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: m14-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+      - name: db
+        image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+        - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: m14-task
+spec:
+  selector:
+    app: db
+  ports:
+  - port: 6379
+    targetPort: 6379
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: caller
+  namespace: m14-task
+  labels: {app: caller}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: caller
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: plain-client
+  namespace: m14-task-out
+  labels: {app: plain-client}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: plain-client
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
