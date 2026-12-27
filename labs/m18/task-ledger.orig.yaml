@@ -1,0 +1,14 @@
+# task-ledger.yaml: the Service of the closing task. task-prep.sh made this file as a copy of task-ledger.orig.yaml. You edit this one.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: m18-task
+  labels: {expose: l2}
+spec:
+  type: LoadBalancer
+  selector: {app: ledger}
+  ports:
+  - name: web
+    port: 80
+    targetPort: web

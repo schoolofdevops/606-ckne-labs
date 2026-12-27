@@ -1,0 +1,55 @@
+# app.yaml: the application of Week 5, Day 3. Supplied: you do not edit it.
+# Namespace m18-lab: the vote application (2 pods) and two LoadBalancer Services for it.
+#   vote-l2  carries the label expose=l2   (the address pool of Part 1 will match it)
+#   vote-bgp carries the label expose=bgp  (the address pool of Part 3 will match it)
+# No address pool exists yet, so both Services start with EXTERNAL-IP <pending>.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  namespace: m18-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: vote}
+  template:
+    metadata:
+      labels: {app: vote}
+    spec:
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+        readinessProbe:
+          httpGet: {path: /, port: web}
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote-l2
+  namespace: m18-lab
+  labels: {expose: l2}
+spec:
+  type: LoadBalancer
+  selector: {app: vote}
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote-bgp
+  namespace: m18-lab
+  labels: {expose: bgp}
+spec:
+  type: LoadBalancer
+  selector: {app: vote}
+  ports:
+  - name: web
+    port: 80
+    targetPort: web

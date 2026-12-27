@@ -111,7 +111,10 @@ ckne_preflight() {
 
   # Only one lab cluster at a time: a second ckne cluster would use the same memory and watchers.
   local running
-  running=$(kind get clusters 2>/dev/null | grep '^ckne' | grep -v -x "${CKNE_TARGET:-none}" || true)
+  # CKNE_TARGET may hold several names separated by spaces (a day with two clusters, such as m19).
+  local keep
+  keep="$(printf '%s\n' none ${CKNE_TARGET:-})"
+  running=$(kind get clusters 2>/dev/null | grep '^ckne' | grep -v -x -F "$keep" || true)
   if [ -n "$running" ]; then
     ckne_die "another lab cluster exists: $(echo $running). Delete it first with: kind delete cluster --name <name>   (then run this script again)."
   fi
@@ -123,7 +126,13 @@ ckne_delete_cluster() {
   ckne_assert_name "$1"
   if kind get clusters 2>/dev/null | grep -q -x "$1"; then
     ckne_log "deleting ${CKNE_DELETING:-the earlier cluster} $1"
-    kind delete cluster --name "$1" >/dev/null 2>&1 || ckne_die "could not delete cluster $1"
+    # --kubeconfig: kind removes the context from a file of ours, never from ~/.kube/config. A day with its own
+    # kubeconfig file sets CKNE_KUBECONFIG to it; otherwise a throwaway file is used.
+    local dkc="${CKNE_KUBECONFIG:-}" tmpkc=""
+    if [ -z "$dkc" ]; then tmpkc="$(mktemp "${TMPDIR:-/tmp}/ckne-kc-XXXXXX")"; dkc="$tmpkc"; fi
+    kind delete cluster --name "$1" --kubeconfig "$dkc" >/dev/null 2>&1 || { [ -n "$tmpkc" ] && rm -f "$tmpkc"; ckne_die "could not delete cluster $1"; }
+    [ -n "$tmpkc" ] && rm -f "$tmpkc"
+    return 0
   fi
 }
 

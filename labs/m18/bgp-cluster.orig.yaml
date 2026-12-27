@@ -1,0 +1,16 @@
+# bgp-cluster.orig.yaml: the BGP session setup (CiliumBGPClusterConfig). Setup does not copy it: Part 3 makes bgp-cluster.yaml
+# from it with sed, which puts the real address of the router in place of ROUTER_IP.
+apiVersion: cilium.io/v2
+kind: CiliumBGPClusterConfig
+metadata:
+  name: bgp
+spec:
+  bgpInstances:
+  - name: ckne
+    localASN: 64513
+    peers:
+    - name: router
+      peerASN: 64512
+      peerAddress: ROUTER_IP
+      peerConfigRef:
+        name: router

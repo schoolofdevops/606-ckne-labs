@@ -1,0 +1,25 @@
+# task-app.yaml: the application of the closing task. Supplied: you do not edit it.
+# Namespace m18-task: the Deployment ledger (1 pod). Its Service is in task-ledger.yaml (a copy of task-ledger.orig.yaml
+# written by task-prep.sh).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  namespace: m18-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      containers:
+      - name: ledger
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+        readinessProbe:
+          httpGet: {path: /, port: web}
+          periodSeconds: 2

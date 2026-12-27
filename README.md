@@ -39,6 +39,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m15/` | Week 4, Day 4: Authorization and workload identity |
 | `labs/m16/` | Week 5, Day 1: Encryption in transit |
 | `labs/m17/` | Week 5, Day 2: Egress gateways |
+| `labs/m18/` | Week 5, Day 3: Routing to expose networks (L2 announcements and BGP) |
 
 More folders are added as the days of the course are published.
 
