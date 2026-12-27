@@ -1,0 +1,85 @@
+# task-app.yaml: the applications of the closing task (Week 4, Day 1). Supplied: you do not edit it.
+# Namespace m12-task: db (redis, label app=db) with its Service, the pod api (label app=api), and the pod other (label job=backup).
+# Namespace m12-task-b (label team=batch): the pods backup (label job=backup) and report (label job=report).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: m12-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+      - name: db
+        image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+        - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: m12-task
+spec:
+  selector:
+    app: db
+  ports:
+  - port: 6379
+    targetPort: 6379
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: m12-task
+  labels: {app: api}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: api
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: other
+  namespace: m12-task
+  labels: {job: backup}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: other
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backup
+  namespace: m12-task-b
+  labels: {job: backup}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: backup
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: report
+  namespace: m12-task-b
+  labels: {job: report}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: report
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

@@ -1,0 +1,20 @@
+# task-policy.orig.yaml: the policy of the closing task, as it was written by a colleague. Setup copies it to task-policy.yaml.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-allow
+  namespace: m12-task
+spec:
+  podSelector:
+    matchLabels: {app: db}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels: {app: api}
+    - namespaceSelector:
+        matchLabels: {team: batch}
+    - podSelector:
+        matchLabels: {job: backup}
+    ports:
+    - port: 6379
