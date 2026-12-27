@@ -1,0 +1,79 @@
+# app.yaml: the applications of Week 5, Day 1. Supplied: you do not edit it.
+# Namespace m16-lab: vote (one pod on the worker node, with a Service), the sender pod client (on the control plane node,
+# so every request crosses between the two nodes), and the capture pod tap (on the worker node).
+# tap shares the network of its node (hostNetwork), so tcpdump sees the node interfaces eth0 and cilium_wg0.
+# The control plane node has a taint, so client carries a toleration for it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  namespace: m16-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vote}
+  template:
+    metadata:
+      labels: {app: vote}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: ckne-m16-worker
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: web
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+  namespace: m16-lab
+spec:
+  selector:
+    app: vote
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: m16-lab
+  labels: {app: client}
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m16-control-plane
+  tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+  containers:
+  - name: client
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tap
+  namespace: m16-lab
+  labels: {app: tap}
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m16-worker
+  hostNetwork: true
+  containers:
+  - name: tap
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+    securityContext:
+      privileged: true

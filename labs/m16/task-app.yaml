@@ -1,0 +1,60 @@
+# task-app.yaml: the applications of the closing task of Day 1. Supplied: you do not edit it.
+# Namespace m16-task: orders (a pod on the worker node with a Service) and the sender pod web (on the control plane node).
+# The third application, ledger, is in task-ledger.yaml (a copy of task-ledger.orig.yaml, written by task-prep.sh).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: m16-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: orders}
+  template:
+    metadata:
+      labels: {app: orders}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: ckne-m16-worker
+      containers:
+      - name: orders
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: web
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: m16-task
+spec:
+  selector:
+    app: orders
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: m16-task
+  labels: {app: web}
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m16-control-plane
+  tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+  containers:
+  - name: web
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
