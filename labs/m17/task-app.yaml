@@ -1,0 +1,15 @@
+# task-app.yaml: the pod of the closing task. Supplied: you do not edit it.
+# Namespace m17-task: the pod billing, on the worker node ckne-m17-worker. It calls the outside server.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: billing
+  namespace: m17-task
+  labels: {app: billing}
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckne-m17-worker
+  containers:
+  - name: billing
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

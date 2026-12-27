@@ -1,0 +1,17 @@
+# task-policy.yaml: the egress gateway policy for the pod billing in the namespace m17-task.
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: billing-out
+spec:
+  selectors:
+  - podSelector:
+      matchLabels:
+        app: billing-api
+        io.kubernetes.pod.namespace: m17-task
+  destinationCIDRs:
+  - OUTSIDE-ADDRESS/32
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        egress-gw: "true"

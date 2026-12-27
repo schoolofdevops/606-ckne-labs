@@ -38,6 +38,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m14/` | Week 4, Day 3: Mutual TLS between pods |
 | `labs/m15/` | Week 4, Day 4: Authorization and workload identity |
 | `labs/m16/` | Week 5, Day 1: Encryption in transit |
+| `labs/m17/` | Week 5, Day 2: Egress gateways |
 
 More folders are added as the days of the course are published.
 
