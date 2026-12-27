@@ -1,0 +1,121 @@
+# app.yaml: the applications of Week 4, Day 4. Supplied: you do not edit it.
+# Namespace m15-lab: vote and redis (each with a Service) and the caller pods cart and batch.
+# Every workload has its own service account, named like the workload. The caller pods run netshoot (curl, nc) and sleep.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vote
+  namespace: m15-lab
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: redis
+  namespace: m15-lab
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cart
+  namespace: m15-lab
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: batch
+  namespace: m15-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  namespace: m15-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vote}
+  template:
+    metadata:
+      labels: {app: vote}
+    spec:
+      serviceAccountName: vote
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+  namespace: m15-lab
+spec:
+  selector:
+    app: vote
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: m15-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      serviceAccountName: redis
+      containers:
+      - name: redis
+        image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+        - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: m15-lab
+spec:
+  selector:
+    app: redis
+  ports:
+  - port: 6379
+    targetPort: 6379
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cart
+  namespace: m15-lab
+  labels: {app: cart}
+spec:
+  serviceAccountName: cart
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: cart
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  namespace: m15-lab
+  labels: {app: batch}
+spec:
+  serviceAccountName: batch
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: batch
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

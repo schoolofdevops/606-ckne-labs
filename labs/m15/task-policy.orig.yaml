@@ -1,0 +1,48 @@
+# task-policy.orig.yaml: the authorization policies of the closing task, as a colleague wrote them. task-prep.sh copies
+# it to task-policy.yaml (the file you edit) and applies it.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-allow
+  namespace: m15-task
+spec:
+  selector:
+    matchLabels:
+      app: api
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/m15-task/sa/webapp"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: db-allow
+  namespace: m15-task
+spec:
+  selector:
+    matchLabels:
+      app: db
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/m15-task/sa/web
+        - cluster.local/ns/m15-task/sa/report
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: db-incident-block
+  namespace: m15-task
+spec:
+  selector:
+    matchLabels:
+      app: db
+  action: DENY
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/m15-task/sa/report"]
