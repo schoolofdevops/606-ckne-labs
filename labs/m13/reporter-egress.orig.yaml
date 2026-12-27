@@ -1,0 +1,25 @@
+# reporter-egress.orig.yaml: the supplied starting point of Part 5. Setup copies it to reporter-egress.yaml; you edit the copy.
+# The pod reporter may look up names and may call the host reports of m13-outside on port 80.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: reporter-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app: reporter
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        "k8s:k8s-app": kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: ANY
+  - toFQDNs:
+    - matchName: "reports.m13-outside.svc.cluster.local"
+    toPorts:
+    - ports:
+      - port: "80"
+        protocol: TCP

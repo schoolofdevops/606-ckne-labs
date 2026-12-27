@@ -1,0 +1,49 @@
+# task-app.yaml: the applications of the closing task of Day 2. Supplied: you do not edit it.
+# Namespace m13-task: shop (an HTTP application, label app=shop, with a Service), the sender pod web (label app=web),
+# The two outside hosts ext-ok and ext-other are made by task-prep.sh: a headless Service each, pointing at the address of
+# the Docker containers ckne-m13-partner and ckne-m13-other that setup.sh started.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: m13-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shop}
+  template:
+    metadata:
+      labels: {app: shop}
+    spec:
+      containers:
+      - name: shop
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+  namespace: m13-task
+spec:
+  selector:
+    app: shop
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: m13-task
+  labels: {app: web}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: web
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

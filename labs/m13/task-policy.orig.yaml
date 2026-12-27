@@ -1,0 +1,60 @@
+# task-policy.orig.yaml: the supplied starting point of the closing task. task-prep.sh copies it to task-policy.yaml and
+# applies the copy; you edit the copy. Two policies in namespace m13-task.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: shop-ingress
+  namespace: m13-task
+spec:
+  endpointSelector:
+    matchLabels:
+      app: shop
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app: web
+    toPorts:
+    - ports:
+      - port: "80"
+        protocol: TCP
+      rules:
+        http:
+        - method: "GET"
+          path: "/$"
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: web-egress
+  namespace: m13-task
+spec:
+  endpointSelector:
+    matchLabels:
+      app: web
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        "k8s:k8s-app": kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: ANY
+      rules:
+        dns:
+        - matchName: "shop.m13-task.svc.cluster.local"
+        - matchName: "ext-ok.m13-task.svc.cluster.local"
+        - matchName: "ext-other.m13-task.svc.cluster.local"
+  - toEndpoints:
+    - matchLabels:
+        app: shop
+    toPorts:
+    - ports:
+      - port: "80"
+        protocol: TCP
+  - toFQDNs:
+    - matchName: "ext-other.m13-task.svc.cluster.local"
+    toPorts:
+    - ports:
+      - port: "80"
+        protocol: TCP
