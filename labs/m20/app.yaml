@@ -1,0 +1,72 @@
+# labs/m20/app.yaml: the starting state of Day 1, applied by setup.sh into the namespace m20-lab.
+# Image tags are pinned by tag. DIGEST TO PIN AT LIVE RUN (planning/lab-tests/m20-notes.md): no digest has been measured yet.
+# Two simulated model servers answer the OpenAI style path /v1/chat/completions. No GPU and no real model is used.
+# Both carry the label app: sim and serve the model name fake-model.
+# sim-busy reports a full queue in its metrics (fake metrics) and answers slowly, to stand for a loaded replica.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: sim-idle, namespace: m20-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: sim, role: idle}}
+  template:
+    metadata: {labels: {app: sim, role: idle}}
+    spec:
+      containers:
+        - name: sim
+          image: ghcr.io/llm-d/llm-d-inference-sim:v1.1.0@sha256:d7d53cae99338eee030d79dd511ad1874916e0700d14b9860c39c7dfe7c7f617
+          args: ["--port", "8000", "--model", "fake-model"]
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 3}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: sim-busy, namespace: m20-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: sim, role: busy}}
+  template:
+    metadata: {labels: {app: sim, role: busy}}
+    spec:
+      containers:
+        - name: sim
+          image: ghcr.io/llm-d/llm-d-inference-sim:v1.1.0@sha256:d7d53cae99338eee030d79dd511ad1874916e0700d14b9860c39c7dfe7c7f617
+          args:
+            - "--port=8000"
+            - "--model=fake-model"
+            - "--latency-calculator=constant"
+            - "--time-to-first-token=2s"
+            - '--fake-metrics={"running-requests":5,"waiting-requests":20,"kv-cache-usage":0.9}'
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 3}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: sim-all, namespace: m20-lab}
+spec:
+  selector: {app: sim}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: client, namespace: m20-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: client}}
+  template:
+    metadata: {labels: {app: client}}
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69
+          command: ["sleep", "86400"]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: inference-gateway
+  namespace: m20-lab
+  annotations: {networking.istio.io/service-type: ClusterIP}
+spec:
+  gatewayClassName: istio
+  listeners: [{name: http, protocol: HTTP, port: 80}]

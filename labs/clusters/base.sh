@@ -29,7 +29,7 @@ helm upgrade --install cilium cilium --repo https://helm.cilium.io/ --version "$
   --set "cluster.name=$NAME" --set cluster.id=1 \
   --set "k8sServiceHost=$NAME-control-plane" >/dev/null
 # Helm returns before the pods are ready, so wait for Cilium itself.
-cilium status --wait --wait-duration 10m >/dev/null
+cilium status --wait --wait-duration "${CKNE_CILIUM_WAIT:-10m}" >/dev/null
 kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s >/dev/null
 kubectl -n kube-system rollout status deployment/hubble-ui --timeout=300s >/dev/null
 kubectl wait --for=condition=Ready nodes --all --timeout=300s >/dev/null

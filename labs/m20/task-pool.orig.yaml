@@ -1,0 +1,17 @@
+# labs/m20/task-pool.orig.yaml: the committed original of the closing task pool. task-prep.sh copies it to task-pool.yaml.
+# You edit the copy, never this file.
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: task-pool
+  namespace: m20-task
+spec:
+  selector:
+    matchLabels:
+      app: tsim-model
+  targetPorts:
+    - number: 8080
+  endpointPickerRef:
+    name: task-epp
+    port:
+      number: 9002

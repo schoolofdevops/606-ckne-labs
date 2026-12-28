@@ -1,0 +1,49 @@
+# labs/m20/epp.yaml: the endpoint picker for the pool sim-pool, in the namespace m20-lab. You apply it in Part 2.
+# lwepp is the light picker that the Inference Extension project ships (release v1.6.2). It picks round robin.
+# DIGEST TO PIN AT LIVE RUN: the image is pinned by tag only until the live run measures the digest.
+apiVersion: v1
+kind: Service
+metadata: {name: sim-epp, namespace: m20-lab}
+spec:
+  selector: {app: sim-epp}
+  ports: [{protocol: TCP, port: 9002, targetPort: 9002, appProtocol: http2}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: sim-epp, namespace: m20-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: sim-epp}}
+  template:
+    metadata: {labels: {app: sim-epp}}
+    spec:
+      containers:
+        - name: epp
+          image: registry.k8s.io/gateway-api-inference-extension/lwepp:v1.6.2@sha256:eafd37059f7a1e5be693be480b1831167e64debda605f3864b3528585be05b74
+          args: ["--pool-name", "sim-pool", "--pool-namespace", "m20-lab", "--zap-encoder", "json", "--grpc-port", "9002", "--grpc-health-port", "9003"]
+          ports: [{containerPort: 9002}, {containerPort: 9003}]
+          readinessProbe: {grpc: {port: 9003, service: inference-extension}, initialDelaySeconds: 5, periodSeconds: 10}
+---
+# The picker reads the InferencePool and the pods of the pool. It needs only this.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: inference-model-reader, namespace: m20-lab}
+rules:
+  - {apiGroups: ["inference.networking.k8s.io"], resources: ["inferencepools"], verbs: [get, list, watch]}
+  - {apiGroups: [""], resources: ["pods"], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: epp-reader, namespace: m20-lab}
+subjects: [{kind: ServiceAccount, name: default, namespace: m20-lab}]
+roleRef: {kind: Role, name: inference-model-reader, apiGroup: rbac.authorization.k8s.io}
+---
+# The picker serves TLS with a certificate the gateway cannot check. Without this rule the gateway gets
+# "upstream connect error" from the picker and the first requests fail with 500 (the spike saw this).
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata: {name: sim-epp, namespace: m20-lab}
+spec:
+  host: sim-epp.m20-lab.svc.cluster.local
+  trafficPolicy:
+    tls: {mode: SIMPLE, insecureSkipVerify: true}

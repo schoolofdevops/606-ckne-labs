@@ -40,6 +40,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m16/` | Week 5, Day 1: Encryption in transit |
 | `labs/m17/` | Week 5, Day 2: Egress gateways |
 | `labs/m18/` | Week 5, Day 3: Routing to expose networks (L2 announcements and BGP) |
+| `labs/m20/` | Week 6, Day 1: Traffic for LLM inference (the Gateway API Inference Extension) |
 
 More folders are added as the days of the course are published.
 
