@@ -1,0 +1,15 @@
+# task-ledger-a.orig.yaml: the Service of the closing task in cluster ckne-m19-a. task-prep.sh copies it to
+# task-ledger-a.yaml, the file you may edit.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: m19-task
+  annotations:
+    service.cilium.io/global: "true"
+spec:
+  selector: {app: ledger}
+  ports:
+  - name: web
+    port: 80
+    targetPort: web

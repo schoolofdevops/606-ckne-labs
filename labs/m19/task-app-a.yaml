@@ -1,0 +1,37 @@
+# task-app-a.yaml: the application of the closing task in cluster ckne-m19-a. Supplied: you do not edit it.
+# Namespace m19-task: the Deployment ledger (2 pods, image tag v1) and a pod named client. The Service is in
+# task-ledger-a.yaml (a copy of task-ledger-a.orig.yaml, written by task-prep.sh).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  namespace: m19-task
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      containers:
+      - name: ledger
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+        readinessProbe:
+          httpGet: {path: /, port: web}
+          periodSeconds: 2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: m19-task
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: client
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

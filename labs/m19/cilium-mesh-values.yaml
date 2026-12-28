@@ -1,0 +1,20 @@
+# cilium-mesh-values.yaml: Cilium settings for the two small clusters of Week 5, Day 4 (Cluster Mesh).
+# setup.sh adds the cluster name, the cluster id and the API server address on the command line.
+# Smaller than labs/clusters/cilium-values.yaml on purpose: no Hubble, no Gateway API, no L2 announcements.
+# Two clusters must fit in the 8 GB of Docker memory.
+
+# Cilium replaces kube-proxy: Service routing is done by eBPF.
+kubeProxyReplacement: true
+k8sServicePort: 6443
+
+# Each pod gets an address from the range Kubernetes gave its node. The ranges of the two clusters differ.
+ipam:
+  mode: kubernetes
+
+cni:
+  exclusive: false
+socketLB:
+  hostNamespaceOnly: true
+
+operator:
+  replicas: 1
