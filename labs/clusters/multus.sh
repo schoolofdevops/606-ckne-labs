@@ -51,6 +51,11 @@ ckne_log "installing Multus $MULTUS_VERSION (thick plugin)"
 curl -fsSL "https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/$MULTUS_VERSION/deployments/multus-daemonset-thick.yml" \
   | sed "s#ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick#$MULTUS_THICK_IMAGE#" \
   | kubectl apply -f - >/dev/null
-kubectl -n kube-system rollout status daemonset/kube-multus-ds --timeout=300s >/dev/null
+# On a slow disk the control plane restarts a few times while the image is pulled, so the first wait can run out: wait up to three times.
+for _try in 1 2 3; do
+  kubectl -n kube-system rollout status daemonset/kube-multus-ds --timeout=300s >/dev/null 2>&1 && break
+  [ "$_try" = 3 ] && ckne_die "Multus did not become ready in 15 minutes. Check: kubectl -n kube-system get pods"
+  ckne_log "Multus is not ready yet (try $_try of 3), waiting again"
+done
 kubectl wait --for=condition=Established crd/network-attachment-definitions.k8s.cni.cncf.io --timeout=60s >/dev/null
 ckne_log "Multus $MULTUS_VERSION is ready on cluster $NAME"

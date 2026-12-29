@@ -33,8 +33,11 @@ cilium_install() {
 }
 ckne_retry "the install of Cilium" cilium_install
 # Helm returns before the pods are ready, so wait for Cilium itself.
-cilium status --wait --wait-duration "${CKNE_CILIUM_WAIT:-10m}" >/dev/null
-kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s >/dev/null
-kubectl -n kube-system rollout status deployment/hubble-ui --timeout=300s >/dev/null
+# (cilium status --wait can keep polling for many minutes after every pod is Ready on a slow disk, so wait on the workloads; Available, not rollout status, because a Deployment that waited longer than its progress deadline for the image pulls would fail rollout status.)
+kubectl -n kube-system rollout status daemonset/cilium --timeout="${CKNE_CILIUM_WAIT:-10m}" >/dev/null
+kubectl -n kube-system rollout status daemonset/cilium-envoy --timeout=300s >/dev/null
+kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s >/dev/null
+kubectl -n kube-system wait --for=condition=Available deployment/hubble-relay --timeout=300s >/dev/null
+kubectl -n kube-system wait --for=condition=Available deployment/hubble-ui --timeout=300s >/dev/null
 kubectl wait --for=condition=Ready nodes --all --timeout=300s >/dev/null
 ckne_log "base cluster $NAME is ready ($NODES nodes, Cilium $CILIUM_VERSION, Hubble, Gateway API CRDs)"
