@@ -1,0 +1,19 @@
+# task-policy.orig.yaml: the policy of the closing task. task-prep.sh copies it to task-policy.yaml; you edit the copy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: stock-ingress
+  namespace: m22-task
+spec:
+  podSelector:
+    matchLabels:
+      app: stock
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: order
+    ports:
+    - port: 80
+      protocol: TCP

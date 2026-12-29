@@ -1,0 +1,65 @@
+# task-app.yaml: the applications of the closing task (Week 6, Day 3). Supplied: you do not edit it.
+# Namespace m22-task: stock (the vote image, label app=stock) with its Service, orders (label app=orders, asks stock
+# on port 80 every 2 seconds) and intruder (label app=intruder, sleeps; used by the checker).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock
+  namespace: m22-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: stock}
+  template:
+    metadata:
+      labels: {app: stock}
+    spec:
+      containers:
+      - name: stock
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock
+  namespace: m22-task
+spec:
+  selector:
+    app: stock
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: m22-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: orders}
+  template:
+    metadata:
+      labels: {app: orders}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: orders
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do nc -z -w 2 stock 80; sleep 2; done"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intruder
+  namespace: m22-task
+  labels: {app: intruder}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: intruder
+    image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+    command: ["sleep", "86400"]

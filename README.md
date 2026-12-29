@@ -43,6 +43,7 @@ The lessons and the lab pages are on the course site: https://kubestronaut.schoo
 | `labs/m19/` | Week 5, Day 4: Cross-cluster Services (Cilium Cluster Mesh) |
 | `labs/m20/` | Week 6, Day 1: Traffic for LLM inference (the Gateway API Inference Extension) |
 | `labs/m21/` | Week 6, Day 2: Network health from metrics |
+| `labs/m22/` | Week 6, Day 3: Flows and traffic logs |
 
 More folders are added as the days of the course are published.
 

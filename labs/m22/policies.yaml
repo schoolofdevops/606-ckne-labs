@@ -1,0 +1,40 @@
+# policies.yaml: applied by fault.sh in Part 2. Supplied: you do not edit it.
+# redis-ingress: only pods labelled app=reader may connect to redis. Every other caller is refused.
+# lookup-egress: the pod lookup may only send traffic to vote on port 80. Its name lookups to the DNS pods are not allowed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-ingress
+  namespace: m22-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: reader
+    ports:
+    - port: 6379
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lookup-egress
+  namespace: m22-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: lookup
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: vote
+    ports:
+    - port: 80
+      protocol: TCP

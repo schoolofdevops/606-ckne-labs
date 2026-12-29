@@ -1,0 +1,179 @@
+# app.yaml: the applications of Week 6, Day 3. Supplied: you do not edit it.
+# Namespace m22-lab: vote (two pods) and redis with their Services, the Service vote-alt (it points at port 8080, where
+# vote does not listen), and five small callers that send traffic in a loop, so Hubble always has flows to show:
+#   shop    asks vote on port 80 every 2 seconds
+#   reader  connects to redis on port 6379 every 3 seconds
+#   report  connects to redis on port 6379 every 3 seconds
+#   lookup  asks vote on port 80 by name every 3 seconds
+#   probe   connects to vote-alt on port 8080 every 3 seconds
+# Every caller runs netshoot (curl, nc). No policy is applied here: fault.sh adds the policies in Part 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  namespace: m22-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: vote}
+  template:
+    metadata:
+      labels: {app: vote}
+    spec:
+      containers:
+      - name: vote
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+  namespace: m22-lab
+spec:
+  selector:
+    app: vote
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote-alt
+  namespace: m22-lab
+spec:
+  selector:
+    app: vote
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: m22-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      containers:
+      - name: redis
+        image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+        - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: m22-lab
+spec:
+  selector:
+    app: redis
+  ports:
+  - port: 6379
+    targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: m22-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shop}
+  template:
+    metadata:
+      labels: {app: shop}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: shop
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -m 2 -o /dev/null http://vote/; sleep 2; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reader
+  namespace: m22-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: reader}
+  template:
+    metadata:
+      labels: {app: reader}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: reader
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do nc -z -w 2 redis 6379; sleep 3; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+  namespace: m22-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: report}
+  template:
+    metadata:
+      labels: {app: report}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: report
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do nc -z -w 2 redis 6379; sleep 3; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lookup
+  namespace: m22-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: lookup}
+  template:
+    metadata:
+      labels: {app: lookup}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: lookup
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -m 2 -o /dev/null http://vote/; sleep 3; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: m22-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: probe}
+  template:
+    metadata:
+      labels: {app: probe}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: probe
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do nc -z -w 2 vote-alt 8080; sleep 3; done"]
