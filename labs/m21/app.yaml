@@ -1,0 +1,72 @@
+# app.yaml: the application of Week 6, Day 2 (namespace m21-lab). Supplied: you do not edit it.
+#   ledger   the vote application, a plain web server that answers 200. Service ledger on port 80.
+#   reports  a client that asks ledger once a second.
+#   batch    a second client that asks ledger once a second.
+# Nothing is wrong yet. fault.sh (Part 3) breaks two things on purpose.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  namespace: m21-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      containers:
+      - name: ledger
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: m21-lab
+spec:
+  selector: {app: ledger}
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+  namespace: m21-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: reports}
+  template:
+    metadata:
+      labels: {app: reports}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null --max-time 1 http://ledger/; sleep 1; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch
+  namespace: m21-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: batch}
+  template:
+    metadata:
+      labels: {app: batch}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null --max-time 1 http://ledger/; sleep 1; done"]

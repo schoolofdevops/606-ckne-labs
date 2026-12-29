@@ -1,0 +1,19 @@
+# task-policy.orig.yaml: the starting point of the closing task. task-prep.sh copies it to task-policy.yaml; you edit the copy.
+# A NetworkPolicy on inventory: only the pods named below may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: inventory-ingress
+  namespace: m21-task
+spec:
+  podSelector:
+    matchLabels: {app: inventory}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels: {app: cart}
+    - podSelector:
+        matchLabels: {app: search}
+    ports:
+    - port: 80

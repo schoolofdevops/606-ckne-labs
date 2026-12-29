@@ -1,0 +1,16 @@
+# fault-policy.yaml: applied by fault.sh. Supplied. A NetworkPolicy on ledger: only pods with the label app=reports may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ledger-ingress
+  namespace: m21-lab
+spec:
+  podSelector:
+    matchLabels: {app: ledger}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels: {app: reports}
+    ports:
+    - port: 80

@@ -18,7 +18,18 @@ kubectl get namespace istio-system >/dev/null 2>&1 || ckne_die "Istio is not ins
 for a in "$@"; do
   case "$a" in prometheus|jaeger|kiali) ;; *) ckne_die "unknown add-on '$a' (use prometheus, jaeger or kiali)" ;; esac
   ckne_log "installing add-on $a"
-  kubectl apply -f "https://raw.githubusercontent.com/istio/istio/$ISTIO_VERSION/samples/addons/$a.yaml" >/dev/null
+  URL="https://raw.githubusercontent.com/istio/istio/$ISTIO_VERSION/samples/addons/$a.yaml"
+  if [ "$a" = prometheus ]; then
+    # The sample file names its two images by tag only. Replace each tag by the pinned tag and digest of versions.env.
+    # A tag that is not in the file is left as it is; the check below then says so.
+    curl -fsSL "$URL" \
+      | sed -e "s#${PROMETHEUS_IMAGE%@*}#$PROMETHEUS_IMAGE#" -e "s#${PROMETHEUS_CONFIG_RELOADER_IMAGE%@*}#$PROMETHEUS_CONFIG_RELOADER_IMAGE#" \
+      | kubectl apply -f - >/dev/null || ckne_die "could not apply the Prometheus sample file"
+    kubectl -n istio-system get deployment prometheus -o jsonpath='{.spec.template.spec.containers[*].image}' \
+      | tr ' ' '\n' | grep -v '@sha256:' >/dev/null && ckne_log "note: a Prometheus image is not pinned by digest (the sample file changed its tags)"
+  else
+    kubectl apply -f "$URL" >/dev/null
+  fi
   kubectl -n istio-system rollout status "deployment/$a" --timeout=300s >/dev/null
 done
 ckne_log "add-ons ready: $*"

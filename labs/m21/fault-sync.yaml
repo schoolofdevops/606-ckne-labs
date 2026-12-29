@@ -1,0 +1,18 @@
+# fault-sync.yaml: applied by fault.sh. Supplied. A client that asks DNS for a name that does not exist, once a second.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sync
+  namespace: m21-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sync}
+  template:
+    metadata:
+      labels: {app: sync}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do nslookup archive.m21-lab.svc.cluster.local >/dev/null 2>&1; sleep 1; done"]

@@ -1,0 +1,108 @@
+# task-app.yaml: the applications of the closing task (namespace m21-task). Supplied: you do not edit it.
+#   inventory  the vote application, a plain web server that answers 200. Service inventory on port 80.
+#   cart, search, billing  the three services of the shop. Each asks inventory once a second.
+#   scanner  a security scanner. It also asks inventory once a second. It is not part of the shop and must stay blocked.
+# task-prep.sh applies this file and then task-policy.yaml (a copy of task-policy.orig.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: m21-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: inventory}
+  template:
+    metadata:
+      labels: {app: inventory}
+    spec:
+      containers:
+      - name: inventory
+        image: schoolofdevops/vote:v1@sha256:e61015803ad2594e9f11eb87f7f69aa666e062e0a9770b416844b068c7b87a81
+        ports:
+        - name: web
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+  namespace: m21-task
+spec:
+  selector: {app: inventory}
+  ports:
+  - name: web
+    port: 80
+    targetPort: web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  namespace: m21-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: cart}
+  template:
+    metadata:
+      labels: {app: cart}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null --max-time 1 http://inventory/; sleep 1; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search
+  namespace: m21-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: search}
+  template:
+    metadata:
+      labels: {app: search}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null --max-time 1 http://inventory/; sleep 1; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing
+  namespace: m21-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: billing}
+  template:
+    metadata:
+      labels: {app: billing}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null --max-time 1 http://inventory/; sleep 1; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scanner
+  namespace: m21-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: scanner}
+  template:
+    metadata:
+      labels: {app: scanner}
+    spec:
+      containers:
+      - name: client
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null --max-time 1 http://inventory/; sleep 1; done"]
