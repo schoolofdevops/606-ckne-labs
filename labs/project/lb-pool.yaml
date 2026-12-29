@@ -1,0 +1,23 @@
+# lb-pool.yaml: supplied by setup.sh. A pool of addresses on the Docker network of the nodes, and a policy that lets the
+# worker nodes answer ARP for them (L2 announcement). A Gateway gets its address from this pool. You do not edit it.
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: project-pool
+spec:
+  blocks:
+    - start: 172.18.255.200
+      stop: 172.18.255.220
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: project-l2
+spec:
+  loadBalancerIPs: true
+  interfaces:
+    - ^eth[0-9]+
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist

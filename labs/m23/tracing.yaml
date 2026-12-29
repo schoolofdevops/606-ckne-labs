@@ -1,0 +1,17 @@
+# tracing.yaml: the Istio install of Week 6, Day 4. Supplied: setup.sh applies it with `istioctl install -f`.
+# It is the ambient profile plus one mesh-wide setting: a tracing provider named "jaeger". The provider only says WHERE
+# spans go (the OpenTelemetry port 4317 of the Jaeger collector Service). It does not turn tracing on for any workload:
+# the Telemetry resource that you write in the lab does that.
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  profile: ambient
+  meshConfig:
+    enableTracing: true
+    defaultConfig:
+      tracing: {}
+    extensionProviders:
+    - name: jaeger
+      opentelemetry:
+        service: jaeger-collector.istio-system.svc.cluster.local
+        port: 4317

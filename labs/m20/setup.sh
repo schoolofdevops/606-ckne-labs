@@ -28,9 +28,7 @@ kubectl apply --server-side -f "https://github.com/kubernetes-sigs/gateway-api-i
 kubectl wait --for=condition=Established crd/inferencepools.inference.networking.k8s.io --timeout=60s >/dev/null
 
 ckne_log "installing Istio $ISTIO_VERSION (profile minimal, inference switch on)"
-istioctl install --set profile=minimal \
-  --set values.pilot.env.ENABLE_GATEWAY_API_INFERENCE_EXTENSION=true --skip-confirmation >/dev/null 2>&1 \
-  || ckne_die "istioctl install failed. Run it by hand to see the message."
+ckne_istio_install --set profile=minimal --set values.pilot.env.ENABLE_GATEWAY_API_INFERENCE_EXTENSION=true
 kubectl -n istio-system rollout status deployment/istiod --timeout=300s >/dev/null
 
 kubectl create namespace m20-lab >/dev/null

@@ -22,7 +22,7 @@ v=$(istioctl version --remote=false 2>/dev/null | sed -n 's/^client version: \([
 kubectl get nodes >/dev/null 2>&1 || ckne_die "the cluster in $KC does not answer. Run base.sh first."
 
 ckne_log "installing Istio $ISTIO_VERSION in ambient mode"
-istioctl install --set profile=ambient --skip-confirmation >/dev/null 2>&1 || ckne_die "istioctl install failed. Run it by hand to see the message."
+ckne_istio_install --set profile=ambient
 kubectl -n istio-system rollout status daemonset/ztunnel --timeout=300s >/dev/null
 kubectl -n istio-system rollout status daemonset/istio-cni-node --timeout=300s >/dev/null
 kubectl -n istio-system rollout status deployment/istiod --timeout=300s >/dev/null

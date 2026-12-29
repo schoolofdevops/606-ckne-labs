@@ -43,7 +43,9 @@ kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s 
 
 ckne_log "installing Prometheus (the sample file of Istio $ISTIO_VERSION; Istio itself is not installed)"
 kubectl create namespace istio-system >/dev/null
-bash "$CL/addons.sh" "$NAME" "$KC" prometheus >/dev/null
+# Keep the output quiet, but let a "note:" line through (an image that is not pinned by digest).
+addon_out=$(bash "$CL/addons.sh" "$NAME" "$KC" prometheus)
+echo "$addon_out" | grep "note:" || true
 
 kubectl create namespace m21-lab >/dev/null
 kubectl config set-context --current --namespace=m21-lab >/dev/null

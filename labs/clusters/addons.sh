@@ -27,6 +27,13 @@ for a in "$@"; do
       | kubectl apply -f - >/dev/null || ckne_die "could not apply the Prometheus sample file"
     kubectl -n istio-system get deployment prometheus -o jsonpath='{.spec.template.spec.containers[*].image}' \
       | tr ' ' '\n' | grep -v '@sha256:' >/dev/null && ckne_log "note: a Prometheus image is not pinned by digest (the sample file changed its tags)"
+  elif [ "$a" = jaeger ]; then
+    # Same for Jaeger: the sample file names the image by tag only (hub pin jaeger, 2026-12-29).
+    curl -fsSL "$URL" \
+      | sed -e "s#${JAEGER_IMAGE%@*}#$JAEGER_IMAGE#" \
+      | kubectl apply -f - >/dev/null || ckne_die "could not apply the Jaeger sample file"
+    kubectl -n istio-system get deployment jaeger -o jsonpath='{.spec.template.spec.containers[*].image}' \
+      | tr ' ' '\n' | grep -v '@sha256:' >/dev/null && ckne_log "note: the Jaeger image is not pinned by digest (the sample file changed its tag)"
   else
     kubectl apply -f "$URL" >/dev/null
   fi

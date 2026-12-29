@@ -1,0 +1,10 @@
+# hubble-metrics.yaml: the Hubble metrics that setup.sh turns on (Helm values of Cilium). Supplied: you do not edit it.
+# Each item is a metric group. Options follow a colon. labelsContext adds labels to the drop metric, so a drop shows
+# which workload sent it and which one it was meant for.
+hubble:
+  metrics:
+    enabled:
+      - dns
+      - "drop:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload"
+      - flow
+      - tcp

@@ -32,6 +32,35 @@ fi
 ckne_log() { echo "${CKNE_SAY:-setup}: $*"; }   # teardown scripts set CKNE_SAY=teardown
 ckne_die() { echo "${CKNE_SAY:-setup}: STOP. $*" >&2; exit 1; }
 
+# ckne_retry "<what, in plain words>" <command...>: runs the command up to 3 times, 20 seconds apart.
+# For the first writes to a new cluster: on a slow disk the API server can answer "etcdserver: request timed out"
+# once or twice right after the cluster is built. Use it only for a command that is safe to repeat.
+# Added after runs on a slow disk (2026-12-29), where one such answer stopped the setup.
+ckne_retry() {
+  local what="$1" try; shift
+  for try in 1 2 3; do
+    "$@" && return 0
+    [ "$try" = 3 ] && break
+    ckne_log "$what did not go through (attempt $try of 3); trying again in ${CKNE_RETRY_SLEEP:-20} seconds"
+    sleep "${CKNE_RETRY_SLEEP:-20}"
+  done
+  ckne_die "$what failed 3 times. The cluster API is too slow or Docker is short of memory. Run the setup again."
+}
+
+# ckne_istio_install <istioctl install arguments>: runs "istioctl install ... --skip-confirmation", up to 3 times.
+# On a slow disk the API server can time out once right after the cluster is built; the install is safe to repeat.
+# Added after learner walks on a slow disk (2026-12-29), where the single attempt stopped the setup twice.
+ckne_istio_install() {
+  local try
+  for try in 1 2 3; do
+    istioctl install "$@" --skip-confirmation >/dev/null 2>&1 && return 0
+    [ "$try" = 3 ] && break
+    ckne_log "the Istio install did not finish (attempt $try of 3); trying again in ${CKNE_ISTIO_RETRY_SLEEP:-20} seconds"
+    sleep "${CKNE_ISTIO_RETRY_SLEEP:-20}"
+  done
+  ckne_die "the Istio install failed 3 times. The cluster API is too slow or Docker is short of memory. Run the setup again."
+}
+
 # A cluster or container name must start with "ckne". Anything else is never touched.
 ckne_assert_name() {
   case "$1" in

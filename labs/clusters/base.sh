@@ -21,13 +21,17 @@ if [ -z "${CKNE_SKIP_PREFLIGHT:-}" ]; then ckne_preflight helm cilium; fi
 ckne_create_cluster "$NAME" "$KC" "$NODES"
 
 ckne_log "installing the Gateway API CRDs $GATEWAY_API_VERSION"
-kubectl apply --server-side -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/$GATEWAY_API_VERSION/standard-install.yaml" >/dev/null
+gwapi_apply() { kubectl apply --server-side -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/$GATEWAY_API_VERSION/standard-install.yaml" >/dev/null; }
+ckne_retry "the install of the Gateway API CRDs" gwapi_apply
 
 ckne_log "installing Cilium $CILIUM_VERSION with Hubble (the nodes stay NotReady until it is up)"
-helm upgrade --install cilium cilium --repo https://helm.cilium.io/ --version "$CILIUM_VERSION" \
-  --namespace kube-system -f "$CKNE_CLUSTERS_DIR/cilium-values.yaml" \
-  --set "cluster.name=$NAME" --set cluster.id=1 \
-  --set "k8sServiceHost=$NAME-control-plane" >/dev/null
+cilium_install() {
+  helm upgrade --install cilium cilium --repo https://helm.cilium.io/ --version "$CILIUM_VERSION" \
+    --namespace kube-system -f "$CKNE_CLUSTERS_DIR/cilium-values.yaml" \
+    --set "cluster.name=$NAME" --set cluster.id=1 \
+    --set "k8sServiceHost=$NAME-control-plane" >/dev/null
+}
+ckne_retry "the install of Cilium" cilium_install
 # Helm returns before the pods are ready, so wait for Cilium itself.
 cilium status --wait --wait-duration "${CKNE_CILIUM_WAIT:-10m}" >/dev/null
 kubectl -n kube-system rollout status deployment/hubble-relay --timeout=300s >/dev/null

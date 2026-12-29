@@ -1,0 +1,44 @@
+# relay.yaml: Part 4 of the Week 6, Day 4 lab. Supplied: you apply it.
+# relay is a small service that answers a request, and on the way it calls ratings. It does NOT copy the trace
+# headers to that call (curl sends only its own headers). So the call to ratings starts a new trace.
+# It listens with socat on port 8080: for each connection it runs a tiny script that reads the request line, calls ratings, and answers "ok".
+apiVersion: v1
+kind: Service
+metadata:
+  name: relay
+  namespace: m23-lab
+spec:
+  selector: {app: relay}
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relay
+  namespace: m23-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: relay}
+  template:
+    metadata:
+      labels: {app: relay}
+    spec:
+      containers:
+      - name: relay
+        image: nicolaka/netshoot:v0.15@sha256:47b907d662d139d1e2f22bfe14f4efca1e3f1feed283572f47c970c780c03b61
+        command: ["sh", "-c"]
+        args:
+        - |
+          cat > /tmp/handle.sh <<'SCRIPT'
+          read line
+          curl -s -o /dev/null --max-time 5 http://ratings:9080/ratings/1
+          printf 'HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok'
+          SCRIPT
+          chmod +x /tmp/handle.sh
+          exec socat TCP-LISTEN:8080,fork,reuseaddr SYSTEM:/tmp/handle.sh
+        ports:
+        - containerPort: 8080

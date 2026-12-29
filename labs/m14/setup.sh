@@ -25,7 +25,7 @@ export KUBECONFIG="$KC"
 v=$(istioctl version --remote=false 2>/dev/null | sed -n 's/^client version: \([0-9.]*\).*/\1/p')
 [ "$v" = "$ISTIO_VERSION" ] || echo "setup: note: istioctl is $v; the lab was written for $ISTIO_VERSION."
 ckne_log "installing Istio $ISTIO_VERSION in ambient mode (no add-ons)"
-istioctl install --set profile=ambient --skip-confirmation >/dev/null 2>&1 || ckne_die "istioctl install failed. Run it by hand to see the message."
+ckne_istio_install --set profile=ambient
 kubectl -n istio-system rollout status daemonset/ztunnel --timeout=300s >/dev/null
 kubectl -n istio-system rollout status daemonset/istio-cni-node --timeout=300s >/dev/null
 kubectl -n istio-system rollout status deployment/istiod --timeout=300s >/dev/null
