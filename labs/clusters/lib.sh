@@ -176,7 +176,8 @@ ckne_delete_all() {
 # ckne_create_cluster NAME KUBECONFIG NODES [cni|nocni]
 #   NODES: total nodes, 1 control plane plus workers. KUBECONFIG: the file kind writes (never ~/.kube/config).
 #   The cluster has no CNI yet (Cilium is installed next) and no kube-proxy (Cilium replaces it),
-#   unless CKNE_KUBE_PROXY=iptables is set. Pod range 10.10.0.0/16, Service range 10.11.0.0/16.
+#   unless CKNE_KUBE_PROXY=iptables is set. Pod range 10.10.0.0/16, Service range 10.11.0.0/16,
+#   unless CKNE_POD_CIDR and CKNE_SERVICE_CIDR name others (the second cluster of a Cluster Mesh pair needs its own ranges).
 ckne_create_cluster() {
   local name="$1" kc="$2" nodes="${3:-3}" i cfg proxy="${CKNE_KUBE_PROXY:-none}"
   ckne_assert_name "$name"
@@ -191,8 +192,8 @@ ckne_create_cluster() {
     echo "networking:"
     echo "  disableDefaultCNI: true"
     echo "  kubeProxyMode: $proxy"
-    echo "  podSubnet: 10.10.0.0/16"
-    echo "  serviceSubnet: 10.11.0.0/16"
+    echo "  podSubnet: ${CKNE_POD_CIDR:-10.10.0.0/16}"
+    echo "  serviceSubnet: ${CKNE_SERVICE_CIDR:-10.11.0.0/16}"
     echo "nodes:"
     echo "  - role: control-plane"
     echo "    image: $KIND_NODE_IMAGE"
